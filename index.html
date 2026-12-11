@@ -2,232 +2,47 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>POMPOM BD</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stream</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
-body{background:#fff;color:#111;padding-bottom:95px}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:50}
-.topbar .left{display:flex;align-items:center;gap:10px}
-.topbar .menu{font-size:22px;cursor:pointer}
-.topbar .logo{font-size:20px;font-weight:900;color:#e11d2e}
-.moon{width:36px;height:36px;border:2px solid #d946ef;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
-.coinbar{display:flex;align-items:center;gap:10px;background:#fff0f0;border:2px solid #e11d2e;margin:12px 14px;padding:10px 12px;border-radius:14px}
-.coinbar b{font-size:20px;color:#e11d2e}.coinbar small{display:block;font-size:11px;color:#666;font-weight:700}
-.coinbar button{margin-left:auto;background:#e11d2e;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-weight:800;font-size:12px}
-.search{margin:0 14px 12px;position:relative}
-.search input{width:100%;padding:13px 13px 13px 42px;border-radius:30px;border:1px solid #ddd;background:#fff;outline:none;font-size:14px;color:#111}
-.search span{position:absolute;left:14px;top:12px;color:#888}
-.cats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 14px;margin-bottom:14px}
-.cats button{padding:11px 6px;border-radius:10px;border:1.5px solid #e11d2e;background:#fff;color:#111;font-weight:700;font-size:13px}
-.cats button.active{background:#e11d2e;color:#fff;box-shadow:0 3px 12px rgba(225,29,46,.4)}
-.loading{text-align:center;color:#777;padding:30px 0}
-.loading .dots{font-size:28px;letter-spacing:4px}
-.card{margin:0 14px 16px;background:#fff;border:1px solid #eee;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.06)}
-.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.card .info{padding:12px}.card .info b{font-size:15px;color:#111;display:block;line-height:1.4}
-.card .info .meta{display:flex;gap:10px;color:#888;font-size:12px;margin-top:6px}
-.card .info .meta span{color:#e11d2e;font-weight:700}
-.card .btn{width:100%;margin-top:12px;padding:13px;border:none;border-radius:12px;background:#e11d2e;color:#fff;font-weight:800}
-.nav{position:fixed;bottom:10px;left:10px;right:10px;background:#fff;border:2px solid #e11d2e;border-radius:20px;display:flex;justify-content:space-around;padding:12px 0;z-index:100}
-.nav div{text-align:center;font-size:11px;color:#999;font-weight:700;cursor:pointer}
-.nav div.active{color:#e11d2e}.nav div b{font-size:20px;display:block}
-.profile-top{width:36px;height:36px;border-radius:50%;border:2px solid #e11d2e;overflow:hidden;cursor:pointer}
-.profile-top img{width:100%;height:100%;object-fit:cover}
-#player{position:fixed;inset:0;background:#000;z-index:999;display:none;flex-direction:column}
-#player .bar{display:flex;justify-content:space-between;padding:14px;background:#fff}
-#player .bar b{color:#e11d2e}#player .bar button{background:#e11d2e;border:none;color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
-#player video{width:100%;flex:1}#player p{padding:12px;color:#333;background:#fff}
-#popup{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:none;align-items:flex-end;justify-content:center}
-#popup .box{background:#fff;width:100%;max-width:420px;border-radius:22px 22px 0 0;padding:20px;padding-bottom:30px;max-height:90vh;overflow-y:auto}
-#popup .box h3{color:#e11d2e;text-align:center}#popup .box label{display:block;font-size:12px;font-weight:800;color:#666;margin:12px 0 4px}
-#popup .box input{width:100%;padding:12px;border-radius:12px;border:2px solid #ffd0d0;outline:none}
-#popup .box .save{width:100%;margin-top:14px;padding:13px;border:none;border-radius:12px;background:#e11d2e;color:#fff;font-weight:800}
-#popup .box .close{width:100%;margin-top:8px;padding:12px;border:1px solid #ddd;border-radius:12px;background:#fff;color:#666}
-.profile-pic-big{width:90px;height:90px;border-radius:50%;border:3px solid #e11d2e;object-fit:cover;display:block;margin:12px auto;background:#ffe5e5}
-#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#e11d2e;color:#fff;padding:11px 20px;border-radius:30px;font-weight:800;display:none;z-index:1100}
-#verifyPopup{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}
-#verifyPopup .vbox{background:#fff;width:100%;max-width:340px;border-radius:22px;padding:22px;text-align:center;border:3px solid #e11d2e}
-#verifyPopup .vbox .icon{font-size:50px}
-#verifyPopup .vbox h2{color:#e11d2e;margin:8px 0}
-#verifyPopup .vbox p{color:#333;line-height:1.6;font-size:14px}
-#verifyPopup .vbox .vbtn{width:100%;margin-top:14px;padding:14px;border:none;border-radius:14px;background:#e11d2e;color:#fff;font-weight:900;font-size:16px}
-#verifyPopup .vbox .vbtn:disabled{background:#ccc}
-#verifyPopup .vbox .vbtn2{width:100%;margin-top:10px;padding:13px;border:none;border-radius:14px;background:#22c55e;color:#fff;font-weight:800}
-#verifyPopup .vbox .cancel{margin-top:10px;color:#999;font-size:13px;cursor:pointer}
+body{background:#000;color:#fff;font-family:sans-serif;margin:0;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:15px}
+.card{background:#111;border-radius:10px;overflow:hidden}
+.card img{width:100%;height:220px;object-fit:cover}
+.card div{padding:10px}
+button{background:red;color:#fff;border:none;padding:8px 12px;border-radius:5px;width:100%;cursor:pointer}
+#player{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;display:none;z-index:99;padding:20px;box-sizing:border-box}
+#player video{width:100%;max-width:800px}
 </style>
 </head>
 <body>
-
-<!-- TOP BAR - SCREENSHOT ER MOTO -->
-<div class="topbar">
-<div class="left"><span class="menu" onclick="openProfile()">☰</span><span class="logo">POMPOM BD</span></div>
-<div style="display:flex;gap:8px;align-items:center">
-<div class="profile-top" onclick="openProfile()"><img id="userPic" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"></div>
-<div class="moon" onclick="toggleDark()">🌙</div>
+<h1>🎬 My Stream</h1>
+<div id="list">Loading...</div>
+<div id="player">
+  <button onclick="closePlayer()" style="width:100px;margin-bottom:10px">Close X</button>
+  <video id="vid" controls></video>
 </div>
-</div>
-
-<div class="coinbar"><span style="font-size:24px">🪙</span><div><b id="myCoin">00</b><small>MY COIN</small></div><button onclick="openCoin()">MY COIN</button></div>
-
-<div class="search"><span>🔍</span><input id="search" placeholder="ভিডিও নাম লিখে সার্চ দিন"></div>
-
-<!-- CATEGORY GRID - SCREENSHOT ER MOTO -->
-<div class="cats" id="cats"></div>
-
-<div id="loading" class="loading"><div class="dots">• • •</div><p style="margin-top:6px;font-weight:700">ভিডিও লোড হচ্ছে...</p></div>
-<div id="list"></div>
-
-<div class="nav">
-<div class="active" id="navHome" onclick="goHome()"><b>🏠</b>Home</div>
-<div id="navVideo" onclick="goHome()"><b>🎬</b>Videos</div>
-<div id="navCoin" onclick="openCoin()"><b>🪙</b>Coin</div>
-<div id="navProfile" onclick="openProfile()"><b>👤</b>Profile</div>
-</div>
-
-<div id="toast">+10 Coin Paiso! 🪙</div>
-
-<!-- VERIFY -->
-<div id="verifyPopup"><div class="vbox">
-<div class="icon">🛡️</div>
-<h2>Verify Now</h2>
-<p>Video dekhte age Verify korte hobe.<br>Verify button e chap dile Ad asbe,<br>Ad dekhe back aso.</p>
-<div style="background:#fff0f0;border:2px dashed #e11d2e;border-radius:12px;padding:10px;margin:14px 0;text-align:left">
-<span style="font-size:12px;color:#999;font-weight:700">VIDEO:</span><br>
-<b id="verifyVideoTitle" style="color:#111;font-size:14px">Video Name</b><br>
-<span id="verifyVideoCat" style="color:#e11d2e;font-size:12px;font-weight:700">Category: New Video</span>
-</div>
-<button class="vbtn" id="verifyBtn" onclick="openAd()">✅ VERIFY</button>
-<button class="vbtn2" id="watchBtn" style="display:none" onclick="unlockVideo()">▶️ VIDEO DEKHO</button>
-<p style="font-size:12px;color:#999;margin-top:10px" id="verifyTimer"></p>
-<div class="cancel" onclick="closeVerify()">Cancel</div>
-</div></div>
-
-<!-- PROFILE -->
-<div id="popup"><div class="box">
-<h3>👤 My Profile</h3>
-<img id="bigPic" class="profile-pic-big" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
-<label>📸 PROFILE PHOTO</label><input type="file" id="photoInput" accept="image/*">
-<label>✏️ Telegram Username</label><input id="nameInput" placeholder="exmple @xyz">
-<label>📱 NUMBER</label><input id="phoneInput" placeholder="01XXXXXXXX">
-<label>💳 PEYMENT METHOD</label><input id="ageInput" placeholder="Ex: bkash / nagad">
-<label>🏦 PEYMENT NUMBER</label><input id="addressInput" placeholder="Ex: 01XXXXXXXX">
-<button class="save" onclick="saveProfile()">✅ SAVE PROFILE</button>
-<button class="close" onclick="closePopup()">Cancel</button>
-<p id="profileMsg" style="text-align:center;margin-top:10px;color:#e11d2e;font-weight:700"></p>
-</div></div>
-
-<div id="popupCoin" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;width:100%;max-width:320px;border-radius:20px;padding:20px;text-align:center"><h3 style="color:#e11d2e">🪙 My Coin</h3><p style="font-size:40px;font-weight:900;color:#e11d2e;margin:12px 0" id="coinBig">00</p><p style="color:#666">1 video = <b style="color:#e11d2e">+10 Coin</b></p><button onclick="closeCoin()" style="width:100%;margin-top:14px;padding:12px;border:none;border-radius:12px;background:#e11d2e;color:#fff;font-weight:800">OK</button></div></div>
-
-<div id="player"><div class="bar"><b id="pTitle">Video</b><button onclick="closePlayer()">✖ Close</button></div><video id="vid" controls playsinline></video><p id="pDesc"></p></div>
-
 <script>
-Telegram.WebApp.ready(); Telegram.WebApp.expand();
-let tgUser = Telegram.WebApp.initDataUnsafe?.user;
-const AD_LINK = "https://uplcm.com/4/11630932";
-let profile = JSON.parse(localStorage.getItem('pompom_profile') || '{}');
-if(!profile.name && tgUser) profile.name = tgUser.first_name + ' ' + (tgUser.last_name||'');
-if(profile.photo){ document.getElementById('userPic').src = profile.photo; document.getElementById('bigPic').src = profile.photo; }
-if(tgUser?.photo_url && !profile.photo) document.getElementById('userPic').src = tgUser.photo_url;
-let myCoin = parseInt(localStorage.getItem('pompom_coin') || '0');
-function updateCoin(){ let txt = myCoin < 10 ? '0'+myCoin : myCoin; document.getElementById('myCoin').innerText = txt; document.getElementById('coinBig').innerText = txt; localStorage.setItem('pompom_coin', myCoin); }
-updateCoin();
-let ALL_VIDEOS = [
-  {id:1,title:"Bangladesh Viral Video - Hasir Video",poster_url:"https://i.ytimg.com/vi/1Ne1hqOXKKI/maxresdefault.jpg",video_url:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",category:"Bangladesh",views:1250},
-  {id:2,title:"Russia Trending Video",poster_url:"https://i.ytimg.com/vi/7PCkvCPvDXk/maxresdefault.jpg",video_url:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",category:"Russia",views:5400},
-  {id:3,title:"Vairal Shorts - Funny Clip",poster_url:"https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg",video_url:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",category:"Vairal Shorts",views:8900},
-  {id:4,title:"বাচ্চাদের ভিডিও - Cartoon",poster_url:"https://i.ytimg.com/vi/kJQP7kiw5Fk/maxresdefault.jpg",video_url:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",category:"বাচ্চাদের ভিডিও",views:3200},
-  {id:5,title:"India Viral Video",poster_url:"https://i.ytimg.com/vi/1Ne1hqOXKKI/maxresdefault.jpg",video_url:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",category:"India",views:4500},
-  {id:6,title:"Pakistan Video - New",poster_url:"https://i.ytimg.com/vi/7PCkvCPvDXk/maxresdefault.jpg",video_url:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",category:"Pakistan",views:2100}
-];
-const SUPABASE_URL = "TOR_SUPABASE_URL";
-const SUPABASE_KEY = "TOR_SUPABASE_ANON_KEY";
-let supabaseClient = null;
-if(typeof window.supabase !== 'undefined' && SUPABASE_URL.indexOf("supabase.co") !== -1){
-  try{ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){ supabaseClient=null; }
+const SUPABASE_URL = "TOMAR_SUPABASE_URL";
+const SUPABASE_KEY = "TOMAR_SUPABASE_ANON_KEY";
+async function load(){
+  try{
+    const res = await fetch(SUPABASE_URL + "/rest/v1/videos?select=*&order=created_at.desc", {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+    const videos = await res.json();
+    const list = document.getElementById("list");
+    if(!Array.isArray(videos)){ list.innerHTML = "Error: Key/URL vul. Supabase check koro. "+JSON.stringify(videos); return; }
+    if(!videos.length){ list.innerHTML = "Kono video nai - Bot theke age video add koro"; return; }
+    list.className="grid";
+    list.innerHTML = videos.map(v=>`<div class="card"><img src="${v.thumbnail && v.thumbnail.startsWith('http') ? v.thumbnail : 'https://via.placeholder.com/300x400?text=No+Thumb'}"><div><b>${v.title}</b><br><small>${v.category||''}</small><br><br><button onclick="watch('${v.video_url}')">Watch Now</button></div></div>`).join("");
+  }catch(e){ document.getElementById("list").innerHTML = "Error: "+e.message; }
 }
-let cur='All';
-const cats=['All','Russia','Bangladesh','Pakistan','India','Colombia','Vairal Shorts','বাচ্চাদের ভিডিও','Chinese'];
-function renderCats(){
-  document.getElementById('cats').innerHTML = cats.map(c=>`<button class="${c===cur?'active':''}" data-cat="${c}">${c}</button>`).join('');
-  document.querySelectorAll('#cats button').forEach(btn=>{ btn.addEventListener('click', ()=>{ cur=btn.dataset.cat; renderCats(); renderList(); }); });
+function watch(url){
+  if(!url.startsWith("http")){ alert("Ei video direct upload kora, website e cholbe na. Link diye upload koro."); return; }
+  document.getElementById("player").style.display="block";
+  const vid=document.getElementById("vid"); vid.src=url; vid.play();
 }
-renderCats();
-document.getElementById('search').addEventListener('input', renderList);
-async function loadVideos(){
-  document.getElementById('loading').style.display='block';
-  if(supabaseClient){
-    try{ let res = await supabaseClient.from('videos').select('*').order('created_at',{ascending:false}); if(res.data && res.data.length>0) ALL_VIDEOS=res.data; }catch(e){}
-  }
-  setTimeout(()=>{ document.getElementById('loading').style.display='none'; renderList(); },600);
-}
-function renderList(){
-  let q=document.getElementById('search').value.toLowerCase().trim();
-  let filtered = ALL_VIDEOS.filter(v=>{ let catOk=cur==='All'||v.category===cur; let searchOk=!q||v.title.toLowerCase().includes(q); return catOk&&searchOk; });
-  let list=document.getElementById('list'); list.innerHTML='';
-  if(filtered.length===0){ list.innerHTML='<p style="text-align:center;color:#999;padding:20px">Kono video pai nai 😢<br>Admin theke video add koro</p>'; return; }
-  filtered.forEach(v=>{
-    let div=document.createElement('div'); div.className='card';
-    div.innerHTML=`<img src="${v.poster_url}"><div class="info"><b>${v.title}</b><div class="meta"><span>👁️ ${v.views||0} views</span><span>📂 ${v.category}</span><span>🪙 +10 Coin</span></div><button class="btn">🛡️ VERIFY KORE VIDEO DEKHO</button></div>`;
-    div.querySelector('.btn').addEventListener('click', ()=> showVerify(v));
-    div.querySelector('img').addEventListener('click', ()=> showVerify(v));
-    list.appendChild(div);
-  });
-}
-let pendingVideo=null;
-function showVerify(v){
-  pendingVideo=v;
-  document.getElementById('verifyVideoTitle').innerText = v.title;
-  document.getElementById('verifyVideoCat').innerText = 'Category: ' + v.category;
-  document.getElementById('verifyBtn').style.display='block';
-  document.getElementById('verifyBtn').innerText='✅ VERIFY';
-  document.getElementById('verifyBtn').disabled=false;
-  document.getElementById('watchBtn').style.display='none';
-  document.getElementById('verifyTimer').innerText='';
-  document.getElementById('verifyPopup').style.display='flex';
-}
-function closeVerify(){ document.getElementById('verifyPopup').style.display='none'; pendingVideo=null; }
-function openAd(){
-  if(window.Telegram?.WebApp?.openLink){ Telegram.WebApp.openLink(AD_LINK); } else { window.open(AD_LINK, '_blank'); }
-  document.getElementById('verifyBtn').innerText = '⏳ AD KHULTASE...';
-  document.getElementById('verifyBtn').disabled = true;
-  let sec=8;
-  document.getElementById('verifyTimer').innerText = 'Ad dekhe back aso... '+sec+' sec por Video Unlock hobe';
-  let timer=setInterval(()=>{
-    sec--;
-    document.getElementById('verifyTimer').innerText = 'Ad dekhe back aso... '+sec+' sec por Video Unlock hobe';
-    if(sec<=0){ clearInterval(timer); document.getElementById('verifyBtn').style.display='none'; document.getElementById('watchBtn').style.display='block'; document.getElementById('verifyTimer').innerText = '✅ Verify Complete! Ekhon Video Dekho'; }
-  },1000);
-}
-function unlockVideo(){ document.getElementById('verifyPopup').style.display='none'; if(pendingVideo) playVideo(pendingVideo); }
-let watchTimer=null, coinGiven=false;
-function playVideo(v){
-  document.getElementById('player').style.display='flex';
-  document.getElementById('pTitle').innerText=v.title;
-  document.getElementById('pDesc').innerText = "Video ta 10 sec dekhlei +10 Coin paba! POMPOM BD";
-  let vid=document.getElementById('vid'); vid.src=v.video_url; vid.play().catch(()=>{});
-  coinGiven=false; clearTimeout(watchTimer);
-  watchTimer=setTimeout(()=>{ if(!coinGiven){ coinGiven=true; myCoin+=10; updateCoin(); let t=document.getElementById('toast'); t.innerText="+10 Coin Paiso! 🪙 Total: "+myCoin; t.style.display='block'; setTimeout(()=>t.style.display='none',2500); } },10000);
-}
-function closePlayer(){ clearTimeout(watchTimer); let vid=document.getElementById('vid'); vid.pause(); vid.src=''; document.getElementById('player').style.display='none'; }
-function openProfile(){ document.getElementById('nameInput').value=profile.name||''; document.getElementById('phoneInput').value=profile.phone||''; document.getElementById('ageInput').value=profile.age||''; document.getElementById('addressInput').value=profile.address||''; if(profile.photo) document.getElementById('bigPic').src=profile.photo; document.getElementById('popup').style.display='flex'; setNav('navProfile'); }
-function closePopup(){ document.getElementById('popup').style.display='none'; }
-async function saveProfile(){
-  profile.name=document.getElementById('nameInput').value; profile.phone=document.getElementById('phoneInput').value; profile.age=document.getElementById('ageInput').value; profile.address=document.getElementById('addressInput').value;
-  localStorage.setItem('pompom_profile',JSON.stringify(profile));
-  if(supabaseClient){ try{ await supabaseClient.from('users').upsert([{telegram_id:String(tgUser?.id||''),name:profile.name,username:profile.name,phone:profile.phone,payment_method:profile.age,payment_number:profile.address,coin:myCoin,photo:profile.photo||''}],{onConflict:'telegram_id'}); }catch(e){} }
-  document.getElementById('profileMsg').innerText="✅ Profile Save Hoise!";
-  setTimeout(()=>{ document.getElementById('profileMsg').innerText=''; closePopup(); },1000);
-}
-document.getElementById('photoInput').addEventListener('change', function(e){ let file=e.target.files[0]; if(!file) return; let reader=new FileReader(); reader.onload=function(ev){ profile.photo=ev.target.result; localStorage.setItem('pompom_profile',JSON.stringify(profile)); document.getElementById('bigPic').src=ev.target.result; document.getElementById('userPic').src=ev.target.result; document.getElementById('profileMsg').innerText="📸 Photo Add Hoise! Save chap dao"; }; reader.readAsDataURL(file); });
-function openCoin(){ document.getElementById('popupCoin').style.display='flex'; setNav('navCoin'); }
-function closeCoin(){ document.getElementById('popupCoin').style.display='none'; }
-function goHome(){ setNav('navHome'); window.scrollTo(0,0); renderList(); }
-function setNav(id){ document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('active')); document.getElementById(id).classList.add('active'); }
-function toggleDark(){ alert('Dark Mode pore add korbo!'); }
-loadVideos();
+function closePlayer(){ const vid=document.getElementById("vid"); vid.pause(); vid.src=""; document.getElementById("player").style.display="none"; }
+load();
 </script>
 </body>
-                                    </html>
+</html>
