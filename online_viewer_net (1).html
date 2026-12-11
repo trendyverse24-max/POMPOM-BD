@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POMPOM BD - Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#fff;color:#111;padding:14px;padding-bottom:30px}
+h2{color:#e11d2e;font-size:22px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.top button{background:#e11d2e;color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:800}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{flex:1;padding:12px;border:2px solid #ffd0d0;background:#fff;color:#e11d2e;border-radius:12px;font-weight:800}
+.tabs button.active{background:#e11d2e;color:#fff}
+.card{background:#fff;border:2px solid #ffe0e0;border-radius:16px;padding:14px;margin-bottom:12px}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #ffd0d0;outline:none;color:#111}
+button.add{width:100%;padding:13px;border:none;border-radius:12px;background:#e11d2e;color:#fff;font-weight:800;font-size:15px}
+.stats{display:flex;gap:10px;margin-bottom:12px}
+.stat{flex:1;background:#fff0f0;border:2px solid #e11d2e;border-radius:14px;padding:12px;text-align:center}
+.stat b{font-size:22px;color:#e11d2e;display:block}.stat span{font-size:12px;color:#666;font-weight:700}
+.user-card{display:flex;gap:10px;background:#fff;border:2px solid #ffe0e0;border-radius:14px;padding:10px;margin-bottom:10px;align-items:center}
+.user-card img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #e11d2e;background:#ffe5e5}
+.user-card .info{flex:1}.user-card .info b{font-size:14px;display:block;color:#111}.user-card .info span{font-size:12px;color:#666;display:block;line-height:1.5}
+.user-card .coin{background:#e11d2e;color:#fff;padding:6px 10px;border-radius:20px;font-weight:800;font-size:12px;white-space:nowrap}
+.video-item{display:flex;gap:10px;background:#fff;border:2px solid #ffe0e0;border-radius:14px;padding:10px;margin-bottom:10px;align-items:center}
+.video-item img{width:80px;height:50px;object-fit:cover;border-radius:10px;background:#eee}
+.video-item .info{flex:1}.video-item .info b{font-size:13px;color:#111}
+.del{background:#111!important;color:#fff!important;padding:8px 12px!important;border-radius:8px!important;border:none;width:auto!important}
+#loginScreen{position:fixed;inset:0;background:#fff;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+#loginScreen .box{width:100%;max-width:340px;text-align:center;border:3px solid #e11d2e;border-radius:22px;padding:24px}
+#loginScreen .box h1{color:#e11d2e;font-size:28px}
+#loginScreen .box input{margin-top:10px}
+#loginScreen .box button{width:100%;margin-top:12px;padding:13px;background:#e11d2e;color:#fff;border:none;border-radius:12px;font-weight:800}
+#preview{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:none;margin-top:8px;background:#eee}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+<div class="box">
+<h1>POMPOM BD</h1>
+<p style="color:#666;margin:6px 0">Admin Login</p>
+<input id="loginUser" placeholder="Username">
+<input id="loginPass" type="password" placeholder="Password">
+<button onclick="doLogin()">LOGIN</button>
+<p id="loginMsg" style="color:#e11d2e;margin-top:10px;font-weight:700"></p>
+</div>
+</div>
+
+<div id="main" style="display:none">
+<div class="top"><h2>POMPOM BD <span style="color:#111">ADMIN</span></h2><button onclick="logout()">Logout</button></div>
+<div class="stats">
+<div class="stat"><b id="totalUser">0</b><span>Total User</span></div>
+<div class="stat"><b id="totalVideo">0</b><span>Total Video</span></div>
+<div class="stat"><b id="totalCoin">0</b><span>Total Coin</span></div>
+</div>
+<div class="tabs">
+<button id="tabUserBtn" class="active" onclick="showTab('users')">👤 Users</button>
+<button id="tabVideoBtn" onclick="showTab('videos')">🎬 Videos</button>
+</div>
+
+<div id="tab-users">
+<input id="userSearch" placeholder="🔍 User khujo - Nam / Username / Number..." oninput="loadUsers()">
+<div id="userList"></div>
+</div>
+
+<div id="tab-videos" style="display:none">
+<div class="card">
+<h3 style="color:#e11d2e">+ Notun Video Add</h3>
+<input id="vTitle" placeholder="Video Title">
+<input id="vPoster" placeholder="Poster Link - https://..." oninput="document.getElementById('preview').src=this.value;document.getElementById('preview').style.display='block'">
+<img id="preview">
+<input id="vVideo" placeholder="Video MP4 Link - https://...">
+<select id="vCat">
+<option>Russia</option><option>Bangladesh</option><option>Pakistan</option><option>India</option><option>Colombia</option><option>Vairal Shorts</option><option>বাচ্চাদের ভিডিও</option><option>Chinese</option>
+</select>
+<button class="add" onclick="addVideo()">+ VIDEO PUBLISH KORO</button>
+<p id="vMsg" style="color:#22c55e;margin-top:8px;font-weight:700"></p>
+</div>
+<input id="videoSearch" placeholder="🔍 Video khujo..." oninput="loadVideos()">
+<div id="videoList"></div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "TOR_SUPABASE_URL";
+const SUPABASE_KEY = "TOR_SUPABASE_ANON_KEY";
+let supabaseClient = null;
+if(typeof window.supabase !== 'undefined' && SUPABASE_URL.indexOf("supabase.co") !== -1){
+  try{ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){ supabaseClient = null; }
+}
+const ADMIN_USER = "addmin#2008";
+const ADMIN_PASS = "admin#69";
+if(localStorage.getItem('pompom_admin')==='login'){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('main').style.display='block';
+  loadAll();
+}
+function doLogin(){
+  let u = document.getElementById('loginUser').value.trim();
+  let p = document.getElementById('loginPass').value.trim();
+  if(u===ADMIN_USER && p===ADMIN_PASS){
+    localStorage.setItem('pompom_admin','login');
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('main').style.display='block';
+    loadAll();
+  } else {
+    document.getElementById('loginMsg').innerText = '❌ Wrong Username / Password!';
+  }
+}
+function logout(){ localStorage.removeItem('pompom_admin'); location.reload(); }
+function showTab(t){
+  document.getElementById('tabUserBtn').classList.remove('active');
+  document.getElementById('tabVideoBtn').classList.remove('active');
+  if(t==='users'){ document.getElementById('tabUserBtn').classList.add('active'); document.getElementById('tab-users').style.display='block'; document.getElementById('tab-videos').style.display='none'; }
+  else { document.getElementById('tabVideoBtn').classList.add('active'); document.getElementById('tab-users').style.display='none'; document.getElementById('tab-videos').style.display='block'; }
+}
+async function loadAll(){ loadUsers(); loadVideos(); }
+let DEMO_USERS = [
+  {name:"Test User", username:"@test123", phone:"01711111111", payment_method:"bkash", payment_number:"01711111111", telegram_id:"123456", coin:120, photo:""},
+  {name:"Rahim", username:"@rahim_bd", phone:"01822222222", payment_method:"nagad", payment_number:"01822222222", telegram_id:"789012", coin:50, photo:""}
+];
+async function loadUsers(){
+  let q = document.getElementById('userSearch').value.trim().toLowerCase();
+  let users = DEMO_USERS;
+  if(supabaseClient){
+    try{ let res = await supabaseClient.from('users').select('*').order('created_at',{ascending:false}); if(res.data && res.data.length>0) users = res.data; }catch(e){}
+  }
+  document.getElementById('totalUser').innerText = users.length;
+  let totalCoin=0; users.forEach(u=> totalCoin += u.coin||0);
+  document.getElementById('totalCoin').innerText = totalCoin;
+  let list = document.getElementById('userList'); list.innerHTML='';
+  let filtered = users.filter(u=>{ if(!q) return true; return ((u.name||'').toLowerCase().includes(q) || (u.username||'').toLowerCase().includes(q) || (u.phone||'').includes(q)); });
+  if(filtered.length===0){ list.innerHTML='<p style="text-align:center;color:#999;padding:20px">Kono user pai nai</p>'; return; }
+  filtered.forEach(u=>{
+    let div = document.createElement('div'); div.className='user-card';
+    div.innerHTML = `<img src="${u.photo || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'}">
+    <div class="info">
+      <b>${u.name || 'No Name'} ${u.username ? '('+u.username+')' : ''}</b>
+      <span>📱 Number: ${u.phone || '-'}</span>
+      <span>💳 Payment: ${u.payment_method || '-'} - ${u.payment_number || '-'}</span>
+      <span>🆔 TG ID: ${u.telegram_id || '-'}</span>
+    </div>
+    <div class="coin">🪙 ${u.coin||0}</div>`;
+    list.appendChild(div);
+  });
+}
+let DEMO_VIDEOS = [
+  {id:1,title:"Bangladesh Viral Video",poster_url:"https://i.ytimg.com/vi/1Ne1hqOXKKI/maxresdefault.jpg",category:"Bangladesh",views:1250},
+  {id:2,title:"Russia Trending Video",poster_url:"https://i.ytimg.com/vi/7PCkvCPvDXk/maxresdefault.jpg",category:"Russia",views:5400}
+];
+async function addVideo(){
+  let d={title:document.getElementById('vTitle').value,poster_url:document.getElementById('vPoster').value,video_url:document.getElementById('vVideo').value,category:document.getElementById('vCat').value,views:0};
+  if(!d.title || !d.video_url){ alert('Title ar Video Link lagbe!'); return; }
+  if(supabaseClient){
+    let res = await supabaseClient.from('videos').insert([d]);
+    if(res.error){ document.getElementById('vMsg').innerText = res.error.message; return; }
+  } else { d.id = Date.now(); DEMO_VIDEOS.unshift(d); }
+  document.getElementById('vMsg').innerText = '✅ Publish Hoise!';
+  document.getElementById('vTitle').value=''; document.getElementById('vPoster').value=''; document.getElementById('vVideo').value='';
+  loadVideos();
+}
+async function loadVideos(){
+  let q = document.getElementById('videoSearch').value.trim().toLowerCase();
+  let videos = DEMO_VIDEOS;
+  if(supabaseClient){
+    try{ let res = await supabaseClient.from('videos').select('*').order('created_at',{ascending:false}); if(res.data && res.data.length>0) videos = res.data; }catch(e){}
+  }
+  document.getElementById('totalVideo').innerText = videos.length;
+  let list=document.getElementById('videoList'); list.innerHTML='';
+  let filtered = videos.filter(v=> !q || v.title.toLowerCase().includes(q));
+  if(filtered.length===0){ list.innerHTML='<p style="text-align:center;color:#999">Kono video nai</p>'; return; }
+  filtered.forEach(v=>{
+    let div=document.createElement('div'); div.className='video-item';
+    div.innerHTML=`<img src="${v.poster_url}"><div class="info"><b>${v.title}</b><br><span style="font-size:12px;color:#888">${v.category} • ${v.views||0} views</span></div><button class="del" onclick="delVideo(${v.id})">Delete</button>`;
+    list.appendChild(div);
+  });
+}
+async function delVideo(id){
+  if(!confirm('Delete korbi?')) return;
+  if(supabaseClient){ await supabaseClient.from('videos').delete().eq('id',id); }
+  else { DEMO_VIDEOS = DEMO_VIDEOS.filter(v=> v.id!==id); }
+  loadVideos();
+}
+</script>
+</body>
+</html>
