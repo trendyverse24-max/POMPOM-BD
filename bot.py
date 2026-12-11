@@ -50,8 +50,7 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [InlineKeyboardButton("📊 Stats", callback_data="stats")],
         [InlineKeyboardButton("🎬 Site Khulo", web_app=WebAppInfo(url=WEBAPP_URL))]
     ]
-    await update.message.reply_text("👑 ADMIN PANEL\nKi korba?", reply_markup=InlineKeyboardMarkup(kb))
-    async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("👑 ADMIN PANEL\nKi korba?", reply_markup=InlineKeyboardMarkup(kb))async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q = update.callback_query
     await q.answer()
     if q.data == "add":
