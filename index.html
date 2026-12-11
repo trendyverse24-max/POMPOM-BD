@@ -1,5 +1,66 @@
 <!DOCTYPE html>
-<html><body style="background:black;color:white;text-align:center;padding:50px">
-<h1>POMPOM</h1>
-<p>Site chalu hoise!</p>
-</body></html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stream</title>
+<style>
+body{background:#000;color:#fff;font-family:sans-serif;margin:0;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:15px}
+.card{background:#111;border-radius:10px;overflow:hidden}
+.card img{width:100%;height:220px;object-fit:cover}
+.card div{padding:10px}
+button{background:red;color:#fff;border:none;padding:8px 12px;border-radius:5px;width:100%;cursor:pointer}
+#player{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:99}
+#player video{width:95%;max-width:800px}
+</style>
+</head>
+<body>
+<h1>🎬 My Stream</h1>
+<div class="grid" id="list">Loading...</div>
+
+<div id="player">
+  <video id="vid" controls autoplay></video>
+  <button onclick="closePlayer()" style="width:200px;margin-top:10px">Close</button>
+</div>
+
+<script>
+const SUPABASE_URL = "TOMAR_SUPABASE_URL";
+const SUPABASE_KEY = "TOMAR_SUPABASE_ANON_KEY";
+
+async function load(){
+  const res = await fetch(SUPABASE_URL + "/rest/v1/videos?select=*&order=created_at.desc", {
+    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+  });
+  const videos = await res.json();
+  const list = document.getElementById("list");
+  if(!videos.length){ list.innerHTML = "Kono video nai"; return; }
+  list.innerHTML = videos.map(v => `
+    <div class="card">
+      <img src="${v.thumbnail.startsWith('http') ? v.thumbnail : 'https://via.placeholder.com/300x400?text=No+Thumb'}">
+      <div>
+        <b>${v.title}</b><br><small>${v.category || ''}</small><br><br>
+        <button onclick="watch('${v.video_url}')">Watch Now</button>
+      </div>
+    </div>
+  `).join("");
+}
+function watch(url){
+  if(!url.startsWith("http")){
+    alert("Ei video ta bot theke direct upload kora, website e cholbe na. Bot theke link diye upload korte hobe.");
+    return;
+  }
+  document.getElementById("player").style.display = "flex";
+  const vid = document.getElementById("vid");
+  vid.src = url;
+  vid.play();
+}
+function closePlayer(){
+  const vid = document.getElementById("vid");
+  vid.pause(); vid.src = "";
+  document.getElementById("player").style.display = "none";
+}
+load();
+</script>
+</body>
+</html>
