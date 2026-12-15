@@ -3,43 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stream</title>
+<title>POMPOM BD</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{background:#000;color:#fff;font-family:sans-serif;margin:0;padding:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:15px}
-.card{background:#111;border-radius:10px;overflow:hidden}
-.card img{width:100%;height:220px;object-fit:cover}
-.card div{padding:10px}
-button{background:red;color:#fff;border:none;padding:8px 12px;border-radius:5px;width:100%;cursor:pointer}
-#player{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;display:none;z-index:99;padding:20px;box-sizing:border-box}
-#player video{width:100%;max-width:800px}
+body{background:#000;color:#fff;font-family:Arial;margin:0;padding:15px}
+h1{font-size:26px}
+.card{background:#111;border-radius:12px;margin-bottom:15px;padding:10px}
+video{width:100%;border-radius:10px}
+.title{font-weight:bold;margin:8px 0}
 </style>
 </head>
 <body>
 <h1>🎬 My Stream</h1>
 <div id="list">Loading...</div>
-<div id="player">
-  <button onclick="closePlayer()" style="width:100px;margin-bottom:10px">Close X</button>
-  <video id="vid" controls></video>
-</div>
 <script>
 const SUPABASE_URL = "https://sbqxxhqxrfrrvckeplrj.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNicXh4aHF4cmZycnZja2VwbHJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTQ2NjYsImV4cCI6MjExMjg5MDY2Nn0.dO0QT4PU0ziJS-3sYB5D3QaZdvkQhn_MvRslfhCsJMI";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 async function load(){
-  try{
-    const res = await fetch(SUPABASE_URL + "/rest/v1/videos?select=*&order=created_at.desc", {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
-    const videos = await res.json();
-    const list = document.getElementById("list");
-    if(!Array.isArray(videos)){ list.innerHTML = "Error: Key/URL vul. Supabase check koro. "+JSON.stringify(videos); return; }
-    if(!videos.length){ list.innerHTML = "Kono video nai - Bot theke age video add koro"; return; }
-    list.className="grid";
-    list.innerHTML = videos.map(v=>`<div class="card"><img src="${v.thumbnail && v.thumbnail.startsWith('http') ? v.thumbnail : 'https://via.placeholder.com/300x400?text=No+Thumb'}"><div><b>${v.title}</b><br><small>${v.category||''}</small><br><br><button onclick="watch('${v.video_url}')">Watch Now</button></div></div>`).join("");
-  }catch(e){ document.getElementById("list").innerHTML = "Error: "+e.message; }
+  const {data, error} = await supabase.from("videos").select("*").order("id", {ascending:false});
+  if(error){ document.getElementById("list").innerHTML = "Error: " + error.message; return; }
+  if(!data || data.length==0){ document.getElementById("list").innerHTML = "Kono video nai"; return; }
+  document.getElementById("list").innerHTML = data.map(v=>`
+    <div class="card">
+      <video controls src="${v.video_url}"></video>
+      <div class="title">${v.title || "Untitled"}</div>
+    </div>`).join("");
 }
-function watch(url){
-  if(!url.startsWith("http")){ alert("Ei video direct upload kora, website e cholbe na. Link diye upload koro."); return; }
-  document.getElementById("player").style.display="block";
-  const vid=document.getElementById("vid"); vid.src=url; vid.play();
-}
-function closePlayer(){ const vid=document.getElementById("vid"); vid.pause(); vid.src=""; document.getElementById("player").style.display="none"; }
 load();
+</script>
+</body>
+</html>
