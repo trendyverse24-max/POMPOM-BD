@@ -23,8 +23,8 @@ button{background:red;color:#fff;border:none;padding:8px 12px;border-radius:5px;
   <video id="vid" controls></video>
 </div>
 <script>
-const SUPABASE_URL = "TOMAR_SUPABASE_URL";
-const SUPABASE_KEY = "TOMAR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://sbqxxhqxrfrrvckeplrj.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNicXh4aHF4cmZycnZja2VwbHJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMTQ2NjYsImV4cCI6MjExMjg5MDY2Nn0.dO0QT4PU0ziJS-3sYB5D3QaZdvkQhn_MvRslfhCsJMI";
 async function load(){
   try{
     const res = await fetch(SUPABASE_URL + "/rest/v1/videos?select=*&order=created_at.desc", {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
